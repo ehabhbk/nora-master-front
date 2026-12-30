@@ -9,10 +9,11 @@ type Field = {
 };
 
 export default function CrudPage({
-  title, subtitle, endpoint, fields, canEdit = true, transformPayload, queryParams, renderActions
+  title, subtitle, endpoint, fields, canEdit = true, transformPayload, queryParams, renderActions, isRowEditable
 }: {
   title: string; subtitle?: string; endpoint: string; fields: Field[];
   canEdit?: boolean; transformPayload?: (p:any)=>any; queryParams?: any; renderActions?: (row:any, reload:()=>void)=>any;
+  isRowEditable?: (row:any)=>boolean;
 }) {
   const [rows, setRows] = useState<any[]>([]);
   const [meta, setMeta] = useState<any>(null);
@@ -99,8 +100,14 @@ export default function CrudPage({
                     <td>
                       <div className="flex items-center gap-2">
                         {renderActions?.(row, load)}
-                        <button onClick={()=>openEdit(row)} className="p-2 rounded-lg hover:bg-gray-100 text-blue-700"><Pencil size={16}/></button>
-                        <button onClick={()=>remove(row)} className="p-2 rounded-lg hover:bg-red-50 text-red-600"><Trash2 size={16}/></button>
+                        {isRowEditable && !isRowEditable(row) ? (
+                          <span className="badge badge-green">النطاق الأساسي</span>
+                        ) : (
+                          <>
+                            <button onClick={()=>openEdit(row)} className="p-2 rounded-lg hover:bg-gray-100 text-blue-700"><Pencil size={16}/></button>
+                            <button onClick={()=>remove(row)} className="p-2 rounded-lg hover:bg-red-50 text-red-600"><Trash2 size={16}/></button>
+                          </>
+                        )}
                       </div>
                     </td>
                   )}

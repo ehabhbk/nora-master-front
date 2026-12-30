@@ -9,7 +9,7 @@ return new class extends Migration {
             $table->foreignId('crop_id')->constrained()->cascadeOnDelete();
             $table->foreignId('region_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('market_id')->nullable()->constrained()->nullOnDelete();
-            $table->string('model_type'); // moving_average, exponential_smoothing, arima
+            $table->string('model_type'); // multifactor_ridge (تنقيب متعدد العوامل)
             $table->date('period_start');
             $table->date('period_end');
             $table->unsignedSmallInteger('horizon_days')->default(30);

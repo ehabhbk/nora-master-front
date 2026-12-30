@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>رسالة نورة | شرح خوارزمية التنبؤ وتنقيب البيانات</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm 16mm 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: #1f2933;
+    font-size: 10.2pt;
+    line-height: 1.85;
+    margin: 0;
+  }
+  .cover {
+    background: linear-gradient(135deg, #0b3d26 0%, #146c43 60%, #1b7f4f 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 24px 28px 22px;
+    border-bottom: 4px solid #d9b45a;
+    margin-bottom: 18px;
+  }
+  .cover .kicker { font-size: 9pt; color: #f2dfb0; letter-spacing: .4px; margin-bottom: 6px; }
+  .cover h1 { font-size: 21pt; margin: 0 0 6px; line-height: 1.4; font-weight: 700; }
+  .cover h2 { font-size: 12.5pt; margin: 0 0 14px; color: #e6f4ea; font-weight: 500; }
+  .cover .meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 8.8pt; }
+  .cover .meta span {
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 20px;
+    padding: 3px 12px;
+  }
+  h3.sec {
+    color: #0b3d26;
+    font-size: 13pt;
+    margin: 20px 0 8px;
+    padding: 5px 0 5px 12px;
+    border-bottom: 2px solid #d9b45a;
+    display: flex;
+    align-items: center;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3.sec .num {
+    background: #146c43;
+    color: #fff;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    font-size: 9.5pt;
+    margin-left: 9px;
+    flex: none;
+  }
+  h4 { color: #146c43; font-size: 10.8pt; margin: 12px 0 5px; break-after: avoid; }
+  p { margin: 5px 0 8px; }
+  ul, ol { margin: 4px 0 9px; padding-right: 20px; }
+  li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 8px 0 12px;
+    break-inside: auto;
+  }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  th {
+    background: #0b3d26;
+    color: #fff;
+    font-weight: 600;
+    text-align: right;
+    padding: 6px 8px;
+    border: 1px solid #0b3d26;
+  }
+  td { padding: 5px 8px; border: 1px solid #d7e2da; vertical-align: top; }
+  tbody tr:nth-child(even) { background: #f3f8f4; }
+  .formula {
+    direction: ltr;
+    text-align: left;
+    background: #eff6f1;
+    border-right: 4px solid #146c43;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9.2pt;
+    color: #0b3d26;
+    margin: 7px 0 10px;
+    break-inside: avoid;
+  }
+  .note {
+    background: #fff9eb;
+    border-right: 4px solid #d9b45a;
+    border-radius: 5px;
+    padding: 8px 12px;
+    margin: 9px 0 12px;
+    break-inside: avoid;
+  }
+  .note strong { color: #8a6512; }
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    margin: 8px 0 12px;
+  }
+  .flow .step {
+    background: #146c43; color: #fff; border-radius: 5px;
+    padding: 5px 9px; font-size: 8.6pt; font-weight: 600;
+  }
+  .flow .arrow { color: #b89339; font-weight: 700; font-size: 11pt; }
+  .small { font-size: 8.6pt; color: #52606d; }
+  .footer {
+    margin-top: 18px; padding-top: 8px;
+    border-top: 1px solid #d7e2da;
+    font-size: 8.3pt; color: #52606d;
+    display: flex; justify-content: space-between;
+  }
+  .badge {
+    display: inline-block; background: #e8f3ec; color: #0b3d26;
+    border: 1px solid #b7d8c3; border-radius: 4px;
+    padding: 1px 7px; font-size: 8pt; font-weight: 600;
+  }
+  .break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">رسالة نورة · نظام الذكاء التسويقي والتنبؤ بالطلب الزراعي</div>
+  <h1>شرح خوارزمية التنبؤ بالطلب<br>وطريقة التنقيب متعدد العوامل</h1>
+  <h2>الوثيقة التقنية المعتمدة — محصورة بالكامل على الولاية الشمالية</h2>
+  <div class="meta">
+    <span>النموذج: multifactor_ridge</span>
+    <span>النطاق: الولاية الشمالية (٧ محليات · ٦ أسواق)</span>
+    <span>الواجهة: عربية RTL</span>
+    <span>التاريخ: ديسمبر ٢٠٢٦</span>
+  </div>
+</div>
+
+<h3 class="sec"><span class="num">١</span> المقدمة وفلسفة الخوارزمية</h3>
+<p>يهدف نظام «رسالة نورة» إلى تقديم تقديرات كمية للطلب الزراعي في أسواق <strong>الولاية الشمالية فقط</strong> (سوق دنقلا، سوق مروي، سوق الدبة، سوق تنقاسي، سوق العباسية، سوق القولد)، استناداً إلى تنقيب فعلي في السجلات التاريخية وليس إلى أرقام مفترضة أو نماذج مغلقة غير قابلة للتفسير.</p>
+<p>تعتمد المنهجية على سلسلة معالجة شفافة قابلة للتدقيق والتفسير، تجمع بين <strong>استخراج السمات من البيانات (Feature Mining)</strong> و<strong>انحدار Ridge الموسمي</strong> و<strong>التحقق الزمني</strong> و<strong>تصحيح اتجاه البقايا</strong>. وتُعرَّف النتائج دائماً كـ «تقديرات إرشادية» مصحوبة بفترة ثقة ومؤشر ثقة، ولا تُعرض أي أرقام تنبؤية عند عدم استيفاء شروط كفاية البيانات.</p>
+<div class="flow">
+  <span class="step">جمع البيانات الشمالية</span><span class="arrow">←</span>
+  <span class="step">تنقيب ١٢ سمة</span><span class="arrow">←</span>
+  <span class="step">توحيد المقاييس z-score</span><span class="arrow">←</span>
+  <span class="step">انحدار Ridge (λ=1.8)</span><span class="arrow">←</span>
+  <span class="step">تحقق زمني Backtest</span><span class="arrow">←</span>
+  <span class="step">تصحيح البقايا (φ=0.8)</span><span class="arrow">←</span>
+  <span class="step">فترات ثقة وأوزان العوامل</span>
+</div>
+
+<h3 class="sec"><span class="num">٢</span> الحصر الجغرافي ومصادر البيانات</h3>
+<p>يُطبَّق الحصر على ثلاث طبقات متكاملة قبل أي عملية تنقيب: (١) قائمة معرّفات المحليات والأسواق المسموحة في <code>App\Support\NorthernState</code>، (٢) Global Scope على نماذج <code>Region</code> و<code>Market</code>، (٣) middleware <code>EnsureNorthernStateScope</code> على جميع مسارات <code>/api</code> الذي يرفض أي <code>region_id</code> أو <code>market_id</code> خارج الشمالية باستجابة <code>422</code>. كما يمنع <code>RegionController</code> إنشاء ولاية أخرى أو تعديل الولاية الشمالية <code>NS</code>.</p>
+<table>
+  <thead><tr><th>الجدول المصدر</th><th>البيانات المستخرجة</th><th>طريقة التجميع الشهري</th></tr></thead>
+  <tbody>
+    <tr><td><code>demand_records</code></td><td>الطلب المسجّل <code>demand_quantity</code> والمعروض <code>supplied_quantity</code></td><td>تُوزَّع بالتساوي على أشهر فترة السجل، ثم تُجمع عبر الأسواق</td></tr>
+    <tr><td><code>sales_records</code></td><td>المبيعات الفعلية <code>quantity</code> (بديل الطلب عند غيابه)</td><td>جمع حسب شهر <code>sale_date</code> داخل نطاق الأسواق</td></tr>
+    <tr><td><code>market_prices</code></td><td>سعر التجزئة أو الجملة <code>retail_price / wholesale_price</code></td><td>متوسط مرجَّح بالسجلات حسب شهر <code>price_date</code></td></tr>
+    <tr><td><code>weather_records</code></td><td>هطول الأمطار <code>rainfall_mm</code> ودرجة الحرارة <code>temperature_avg</code></td><td>متوسط شهري لمحليات النطاق حسب <code>record_date</code></td></tr>
+    <tr><td><code>production_records</code></td><td>الإنتاج الفعلي/المتوقع <code>actual_quantity</code></td><td>جمع حسب شهر الحصاد للمزارع داخل المحليات المسموحة</td></tr>
+    <tr><td><code>inventory_records</code></td><td>المخزون المتاح <code>quantity</code></td><td>جمع حسب شهر التحديث للأسواق والمزارع في النطاق</td></tr>
+    <tr><td><code>agricultural_seasons</code></td><td>اسم الموسم وتواريخه (صيفي / شتوي)</td><td>تصنيف كل شهر تقويمي إلى نوع الموسم</td></tr>
+  </tbody>
+</table>
+<p class="small">القاعدة الجامعة: <strong>الكميات تُجمع</strong> عبر الأسواق والمزارع، بينما <strong>الأسعار والطقس يُمتوسط</strong>. تُملأ الفجوات الشهرية القصيرة باستيفاء خطي (Linear Interpolation) مع الاحتفاظ بعدد النقاط الحقيقية منفصلاً لبوابة الجودة.</p>
+
+<h3 class="sec"><span class="num">٣</span> مرحلة التنقيب عن السمات (Feature Mining)</h3>
+<p>تُبنى شبكة شهرية من <code>period_start</code> إلى <code>period_end</code> (بحد أقصى ٦٠ شهراً تاريخياً + أفق تنبؤ يصل إلى ١٢ شهراً)، ثم تُستخلص ١٢ سمة تفسيرية لكل شهر تاريخي ومستقبلي:</p>
+<table>
+  <thead><tr><th style="width:27%">السمة</th><th>مصدرها وطريقة استخراجها</th></tr></thead>
+  <tbody>
+    <tr><td><code>yoy_demand</code><br>حركة السوق في العام السابق</td><td>الطلب الفعلي لنفس الشهر قبل ١٢ شهراً <code>y[t−12]</code>؛ وفي الأفق المستقبلي يُسقط من آخر طلب معروف مضروباً في نسبة المؤشر الموسمي <code>seasonIdx[month]/seasonIdx[lastMonth]</code>. <strong>وهي السمة الأكثر تأثيراً عملياً.</strong></td></tr>
+    <tr><td><code>gap_prev_year</code><br>فجوة العام السابق</td><td><code>demand[t−12] − supplied[t−12]</code>؛ تقيس اختلال العرض عن الطلب في الدورة السنوية السابقة. تُسقط موسمياً للأشهر المستقبلية.</td></tr>
+    <tr><td><code>supply</code><br>المعروض الحالي</td><td><code>supplied_quantity</code> إن وُجد، وإلا <code>production + inventory</code>؛ للمستقبل يُسقط من آخر قيمة معلومة مع مكوّن اتجاه ونسبة موسمية.</td></tr>
+    <tr><td><code>price_level</code><br>مستوى السعر</td><td>متوسط سعر المحصول في الأسواق المشمولة؛ يُفصل اتجاهه العام عن موسميته قبل الإسقاط المستقبلي حتى لا يُخلط التضخم بالموسمية.</td></tr>
+    <tr><td><code>price_change</code><br>تغير السعر ومرونة الطلب</td><td><code>(price[t] − price[t−1]) / price[t−1] × 100</code> لقياس حساسية الطلب لتقلبات الأسعار.</td></tr>
+    <tr><td><code>rainfall</code> و <code>rainfall_anomaly</code></td><td>متوسط الأمطار الشهري، وانحرافه عن متوسط الفترة <code>rain[t] − mean(rain)</code> لتمثيل أثر المناخ.</td></tr>
+    <tr><td><code>temperature</code> و <code>temp_anomaly</code></td><td>متوسط الحرارة الشهري، وانحرافه عن المتوسط لتمثيل أثر تغير المناخ.</td></tr>
+    <tr><td><code>season_index</code><br>المؤشر الموسمي</td><td>لكل شهر تقويمي <code>m</code>: متوسط <code>y[i] / mean(y)</code> لكل الأشهر التي تقع في الشهر <code>m</code>؛ يُعاد حسابه على بيانات التدريب فقط أثناء التحقق الزمني.</td></tr>
+    <tr><td><code>season_type</code><br>نوع الموسم</td><td>قيمة <code>1.0</code> للموسم الصيفي، <code>0.0</code> للشتوي، <code>0.5</code> لغيرهما، استناداً إلى <code>agricultural_seasons</code>.</td></tr>
+    <tr><td><code>time_trend</code><br>الاتجاه الزمني</td><td><code>i − (n−1)/2</code> لالتقاط النمو أو الانكماش التدريجي المركزي.</td></tr>
+  </tbody>
+</table>
+<h4>إسقاط العوامل الخارجية للأشهر المستقبلية</h4>
+<p>بعد فصل الاتجاه الخطي المقيّد <code>trend ∈ [−0.02, +0.02]</code> عن المنحنى الموسمي لكل من السعر والمعروض، يُحسب الإسقاط بالصيغة:</p>
+<div class="formula">projected[i] = last_value × (1 + trend) ^ max(1, i − (n − 1)) × ( climatology[month(i)] / ratio_last_month )</div>
+<p class="small">أما الأمطار والحرارة المستقبلية فتُسحب من «المناخ الشهري المرجعي» (متوسط نفس الشهر تقويمياً عبر سنوات التدريب)، وتُستخدم قيمتهما الانحرافية لقياس أثر التغير المناخي.</p>
+
+<h3 class="sec"><span class="num">٤</span> توحيد المقاييس وانحدار Ridge</h3>
+<p>تُوحَّد السمات بـ <code>z-score</code> لمنع هيمنة السمات ذات القيم الكبيرة (مثل الكميات بالكجم) على السمات الصغيرة (مثل المؤشر الموسمي)، ويُركَّز الهدف ويُوحَّد بـ <code>scale = max(|mean(y)|, 1)</code>:</p>
+<div class="formula">z[i][j] = ( x[i][j] − mean_j ) / max(std_j, 1e−6)
+y*[i]   = ( y[i] / scale ) − ( mean_y / scale )</div>
+<p>ثم تُحل معادلة انحدار Ridge متعدد المتغيرات لحساب المعاملات القياسية <code>β</code>:</p>
+<div class="formula">β = ( Zᵀ Z + λ I ) ⁻¹ Zᵀ y*        ,  λ = 1.8</div>
+<p>تُحل المنظومة الخطية بطريقة جاوس مع الاختيار الجزئي للمحور (Partial Pivoting). وإذا كانت المصفوفة شبه منفردة تُضاعَف <code>λ</code> عشر مرات حتى أربع محاولات لضمان الاستقرار العددي دون انفجار المعاملات. وتُعاد النتيجة إلى وحدة المحصول:</p>
+<div class="formula">ŷ[i] = max( 0 , mean_y + ( Σ β[j] · z[i][j] ) × scale )</div>
+<p class="small">معامل التنبيه <code>λ = 1.8</code> يوازن بين ملاءمة البيانات التاريخية وتقليل التفرط في التعلّم (Overfitting) عند ارتباط السمات ببعضها، وهو مناسب لعينات شهرية محدودة الحجم في أسواق الولاية الشمالية.</p>
+
+<h3 class="sec"><span class="num">٥</span> التحقق الزمني (Backtest) ومؤشرات الجودة</h3>
+<p>لا يكتفي النظام بقياس الملاءمة على بيانات التدريب، بل يُجري <strong>تحققاً زمنياً صارماً</strong> يمنع تسريب معلومات المستقبل:</p>
+<ol>
+  <li>استبعاد آخر <code>2–3</code> أشهر من التدريب (<code>holdout = min(3, max(2, ⌊n/6⌋))</code>).</li>
+  <li>إعادة حساب المؤشر الموسمي من بيانات التدريب فقط، ثم إعادة تركيب مصفوفة السمات.</li>
+  <li>إعادة تدريب Ridge على الفترة المختصرة والتنبؤ على الأشهر المستبعدة.</li>
+  <li>حساب خطأ النسبة المئوية المطلقة المتوسطة <code>MAPE</code> ومعامل التفسير <code>R²</code> على الأشهر المختبرة.</li>
+</ol>
+<div class="formula">MAPE = (1/k) · Σ | y[i] − ŷ[i] | / max(|y[i]|, 1e−6) × 100
+R²    = 1 − Σ (y[i] − ŷ[i])² / Σ (y[i] − mean(y_test))²</div>
+<p>يُحسب أيضاً الانحراف المعياري للبقايا <code>σ_res = √(SSE / (n − p − 1))</code> حيث <code>p = 12</code> عدد السمات، ويُستخدم لاحقاً في فترات الثقة.</p>
+
+<h3 class="sec"><span class="num">٦</span> تصحيح اتجاه البقايا وفترات الثقة</h3>
+<p>للتقاط أي انحياز منهجي متبقٍ دون المبالغة في الاستمرار، يُحسب ميل خطي للبقايا <code>e[i] = y[i] − ŷ[i]</code> خلال آخر ٦ أشهر، ثم يُطبَّق تصحيح <strong>Holt مخمَّد</strong> بمعامل <code>φ = 0.8</code>:</p>
+<div class="formula">trend_correction(h) = slope(e_last6) × Σ(k=1..h) 0.8^k
+ŷ_final(h) = max( 0 , ŷ_base(h) + clamp(trend_correction(h), ±0.35 × ŷ_base(h)) )</div>
+<p>يمنع السقف <code>±35%</code> انحراف التوقع عند أي صدمة موسمية أو بيانات شاذة. وتُحسب فترة الثقة ومؤشر الثقة لكل شهر أفق <code>h</code>:</p>
+<div class="formula">margin(h)     = 1.96 × σ_res × √( 1 + h / 6 )
+lower / upper = max(0, ŷ_final − margin)  /  ŷ_final + margin
+confidence(h) = clamp( 58 + 32·R² − min(28, 0.35·MAPE) − max(0,(18−n)·1.5) − 2.2·(h−1) , 25 , cap )
+cap = 92% عند توفر Backtest ، وإلا 65%</div>
+<p class="small">يتسع نطاق الثقة تدريجياً مع بُعد الأفق الزمني، ويقل مؤشر الثقة مع زيادة خطأ التحقق أو قصر السلسلة التاريخية، بما يعكس واقعياً درجة عدم اليقين.</p>
+
+<h3 class="sec"><span class="num">٧</span> أوزان العوامل والتفسير الآلي للمناخ</h3>
+<p>لأن السمات موحَّدة، يُمثَّل الأثر النسبي لكل عامل بـ <code>|β_j| × std_j</code> مقسوماً على مجموع هذه القيم، مع تحديد اتجاه الأثر (طردي / عكسي) من إشارة <code>β_j</code>:</p>
+<div class="formula">weight_j (%) = ( |β_j| × std_j ) / Σ_k ( |β_k| × std_k ) × 100</div>
+<p>كما يولّد النظام تفسيراً آلياً لأثر المناخ: إذا كان مجموع وزن <code>rainfall</code> و<code>rainfall_anomaly</code> أقل من ٣٪ يُصدر ملاحظة مفادها «محدودية أثر هطول الأمطار في مناخ الولاية الشمالية شبه الجاف مقارنة بحركة العام السابق والمعروض»، وهو تفسير مستخلص من البيانات لا افتراض مسبق.</p>
+
+<h3 class="sec"><span class="num">٨</span> بوابة كفاية البيانات: منع التنبؤات المضللة</h3>
+<div class="note">
+  <strong>القاعدة الحاكمة:</strong> إذا لم تتوفر شروط البيانات الكافية، تُضبط حالة التنبؤ على <code>insufficient_data</code>، وتُحذف جميع نتائجه، ولا تُعرض أي أرقام تقديرية في الواجهة، مع بيان النواقص صراحةً للمستخدم.
+</div>
+<table>
+  <thead><tr><th>الشرط</th><th>الحد الأدنى</th><th>الهدف</th></tr></thead>
+  <tbody>
+    <tr><td>طول السلسلة التاريخية</td><td>١٢ شهراً</td><td>تغطية دورة سنوية كاملة لاستخراج الموسمية</td></tr>
+    <tr><td>سجلات الطلب/المبيعات الحقيقية</td><td>٨ أشهر</td><td>ضمان أن الهدف ليس مكمّلاً بالاستيفاء فقط</td></tr>
+    <tr><td>أشهر حركة العام السابق (YoY)</td><td>٦ أشهر من فترة <code>t−12</code></td><td>توفر السمة الأكثر تأثيراً فعلياً</td></tr>
+    <tr><td>العوامل الخارجية المستقلة</td><td>عاملان على الأقل بـ ٦ أشهر</td><td>من: الأسعار، الأمطار/الحرارة، العرض/الإنتاج</td></tr>
+  </tbody>
+</table>
+
+<div class="break"></div>
+<h3 class="sec"><span class="num">٩</span> النتائج العملية الموثّقة من تشغيل النظام</h3>
+<p>فيما يلي مخرجات فعلية من قاعدة بيانات التجربة (٢٤ شهراً من يناير ٢٠٢٥ إلى ديسمبر ٢٠٢٦، ٧ مناطق، ٦ أسواق، ٦ محاصيل، وأكثر من ٣٠٠٠ سجل سوقي ومناخي)، بعد تشغيل <code>MultiFactorForecaster</code>:</p>
+<h4>أ) تنبؤ الطماطم على مستوى الولاية الشمالية (أفق ٩٠ يوماً)</h4>
+<table>
+  <thead><tr><th>الشهر المستهدف</th><th>الطلب التقديري (كجم)</th><th>فترة الثقة ٩٥٪</th><th>مؤشر الثقة</th><th>المؤشر الموسمي</th></tr></thead>
+  <tbody>
+    <tr><td>يناير ٢٠٢٧</td><td>٢٠٬٧٧٤٫٥٦</td><td>٢٠٬٠٩٩٫٧٠ – ٢١٬٤٤٩٫٤١</td><td>٨٩٫٦٦٪</td><td>١٫١٦٣</td></tr>
+    <tr><td>فبراير ٢٠٢٧</td><td>٢٢٬٧٧٧٫٠٦</td><td>٢٢٬٠٥٥٫٦١ – ٢٣٬٤٩٨٫٥١</td><td>٨٧٫٤٦٪</td><td>١٫٢٥١</td></tr>
+    <tr><td>مارس ٢٠٢٧</td><td>٢٢٬٩١٩٫٩٦</td><td>٢٢٬١٥٤٫٧٥ – ٢٣٬٦٨٥٫١٨</td><td>٨٥٫٢٦٪</td><td>١٫٢٥٩</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>مؤشر الأداء</th><th>القيمة</th><th>الدلالة</th></tr></thead>
+  <tbody>
+    <tr><td><code>R²</code> على بيانات التدريب</td><td>٠٫٩٩٦٤</td><td>تفسير ٩٩٫٦٤٪ من تباين الطلب التاريخي</td></tr>
+    <tr><td>التحقق الزمني (٣ أشهر: أكتوبر–ديسمبر ٢٠٢٦)</td><td><code>MAPE = 0.65%</code> · <code>R² = 0.9962</code></td><td>خطأ توقع منخفض على بيانات لم يرَها النموذج</td></tr>
+    <tr><td>الانحراف المعياري للبقايا <code>σ_res</code></td><td>٣١٨٫٧٧ كجم</td><td>أساس حساب فترة الثقة</td></tr>
+    <tr><td>أوزان العوامل الأبرز</td><td>حركة العام السابق ٥٦٫١٩٪ · المعروض الحالي ٤٣٫٤٩٪ · فجوة العام السابق ٠٫٢٨٪</td><td>الاتجاه العام: تصاعدي</td></tr>
+    <tr><td>تفسير المناخ المستخلص</td><td colspan="2">«محدودية أثر هطول الأمطار في مناخ الولاية الشمالية شبه الجاف مقارنة بحركة العام السابق والمعروض»</td></tr>
+  </tbody>
+</table>
+<h4>ب) حالات تحقق إضافية</h4>
+<ul>
+  <li><strong>تنبؤ الذرة في سوق دنقلا:</strong> <code>R² = 0.9952</code>، <code>MAPE = 7.36%</code>.</li>
+  <li><strong>طلب نافذة ٣ أشهر فقط (بيانات غير كافية):</strong> أعاد النظام <code>201</code> بحالة <code>insufficient_data</code> و<code>results = 0</code> مع بيان النواقص، دون عرض أي رقم تنبؤي.</li>
+  <li><strong>محاولة إنشاء تنبؤ بـ <code>region_id = 999</code> أو إنشاء ولاية جديدة:</strong> رُفضت بـ <code>422</code> عبر طبقة الحصر الجغرافي.</li>
+</ul>
+
+<h3 class="sec"><span class="num">١٠</span> حفظ النتائج وواجهة البرمجة (API)</h3>
+<ul>
+  <li><code>POST /api/forecasts</code> ينشئ طلب تنبؤ بالسمات <code>crop_id</code>، <code>region_id</code> أو <code>market_id</code>، <code>period_start</code>، <code>period_end</code>، <code>horizon_days</code>، ثم يستدعي <code>MultiFactorForecaster::generate()</code>. النموذج الوحيد المسموح: <code>multifactor_ridge</code>.</li>
+  <li>يُخزَّن في جدول <code>forecasts</code>: <code>model_type</code>، <code>status</code>، <code>input_summary</code> (أعداد الأشهر الحقيقية والمصادر والنطاق)، <code>parameters</code> (<code>lambda</code>، <code>r2</code>، <code>backtest</code>، <code>feature_weights</code>، <code>season_index</code>، <code>climate_interpretation</code>)، و<code>notes</code>.</li>
+  <li>يُخزَّن في جدول <code>forecast_results</code> لكل شهر: <code>predicted_demand</code>، <code>lower_bound</code>، <code>upper_bound</code>، <code>confidence_percent</code>، <code>unit</code>، وملاحظة توضح المؤشر الموسمي والعامل الأكثر تأثيراً.</li>
+  <li>تُعرض هذه العناصر كاملة في صفحة «التنبؤ بالطلب» بالواجهة العربية، مع تمييز واضح لأنها تقديرات لا حقائق.</li>
+</ul>
+
+<h3 class="sec"><span class="num">١١</span> حدود الاستخدام المسؤول</h3>
+<div class="note">
+  <strong>تنويه إلزامي:</strong> جميع مخرجات الخوارزمية تقديرات إحصائية مستخلصة من البيانات التاريخية المتاحة للولاية الشمالية، وليست قيماً حقيقية ولا بديلاً عن المتابعة الميدانية أو تقارير الجهات المختصة. تتحسن دقة التنبؤ كلما زاد انتظام تسجيل الأسعار والمبيعات والإنتاج والأمطار، ويُوصى بإعادة تشغيل التنبؤ دورياً عند تحديث السجلات أو تغيّر المواسم.
+</div>
+<p class="small">المرجع البرمجي المعتمد: <code>backend/app/Services/MultiFactorForecaster.php</code> · الحصر الجغرافي: <code>backend/app/Support/NorthernState.php</code> و<code>backend/app/Http/Middleware/EnsureNorthernStateScope.php</code> · بيانات التجربة: <code>backend/database/seeders/DemoDataSeeder.php</code>.</p>
+
+<div class="footer">
+  <span>رسالة نورة — نظام الذكاء التسويقي والتنبؤ بالطلب الزراعي · الولاية الشمالية</span>
+  <span>الوثيقة التقنية للخوارزمية · إصدار ١٫٠</span>
+</div>
+
+</body>
+</html>
